@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Museo Virtual - Nuestro Primer Año</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #0d0e15;
+            font-family: 'Arimo', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* EFECTO LLUVIA DE CORAZONES */
+        .heart {
+            position: absolute;
+            color: rgba(255, 121, 198, 0.4);
+            font-size: 1.2rem;
+            pointer-events: none;
+            z-index: 0;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Contenedor Principal */
+        .slide-deck {
+            width: 90%;
+            max-width: 850px;
+            height: 560px;
+            background-color: #fffaf1; 
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 121, 198, 0.1);
+            border-left: 8px solid #ff79c6;
+            position: relative;
+            z-index: 10;
+            display: none; 
+            padding: 45px;
+            animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide-deck.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide-deck.active h2 { animation: textReveal 0.5s ease forwards; }
+        .slide-deck.active p { opacity: 0; animation: textReveal 0.6s ease 0.2s forwards; }
+
+        .room-tag {
+            font-family: 'Courier New', Courier, monospace;
+            color: #bd93f9;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .slide-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.6rem;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1.15rem;
+            line-height: 1.7;
+            color: #4b4b4b;
+            margin-bottom: 12px;
+        }
+
+        .highlight {
+            color: #ff79c6;
+            font-weight: bold;
+        }
+
+        /* PAISAJE VECTORIAL (PAREJA BESÁNDOSE AL ANOCHECER) */
+        .scenery-box {
+            width: 100%;
+            height: 240px;
+            background: linear-gradient(to bottom, #111432, #2a1b4e, #4a1c5c);
+            border-radius: 12px;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .scenery-box .moon {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            background: #fffbf0;
+            border-radius: 50%;
+            top: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 30px rgba(255, 251, 240, 0.6);
+        }
+
+        .scenery-box .couple-silhouette {
+            width: 100px;
+            height: 110px;
+            background-color: #0d0e15;
+            position: relative;
+            z-index: 5;
+            clip-path: polygon(35% 100%, 40% 70%, 30% 50%, 38% 30%, 32% 15%, 45% 5%, 52% 20%, 48% 32%, 46% 45%, 53% 45%, 51% 32%, 49% 18%, 62% 8%, 72% 20%, 65% 35%, 72% 55%, 62% 75%, 68% 100%);
+            margin-bottom: -5px;
+        }
+
+        .scenery-box .hill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 20px;
+            background: #0d0e15;
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            transform: scale(1.2);
+        }
+
+        .scenery-box .star {
+            position: absolute;
+            background: #fff;
+            width: 2px;
+            height: 2px;
+            border-radius: 50%;
+            opacity: 0.8;
+        }
+
+        /* BOTÓN FLOTANTE DE MÚSICA */
+        .music-control {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            z-index: 100;
+            background: rgba(20, 21, 30, 0.8);
+            border: 1px solid #ff79c6;
+            color: #fff;
+            padding: 10px 15px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 121, 198, 0.2);
+        }
+        .music-control:hover {
+            background: #ff79c6;
+            transform: scale(1.05);
+        }
+        .music-control i { font-size: 1rem; color: #ff5555; }
+
+        /* Controles de Navegación */
+        .controls {
+            position: absolute;
+            bottom: 25px;
+            right: 50px;
+            display: flex;
+            gap: 15px;
+            z-index: 20;
+        }
+
+        .btn-nav {
+            background: #14151f;
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-nav:hover {
+            background: #ff79c6;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 121, 198, 0.4);
+        }
+
+        .btn-nav:disabled {
+            background: #ccc;
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 30px;
+            left: 50px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #a0988a;
+            font-size: 0.9rem;
+            z-index: 20;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes textReveal {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<audio id="bg-music" src="musica.mp3" loop></audio>
+
+<button class="music-control" id="music-btn" onclick="toggleMusic()">
+    <i class="fa-solid fa-music"></i> <span id="music-text">Play Música</span>
+</button>
+
+<div class="slide-deck active">
+    <span class="room-tag">[ Sala 01 // Carga Inicial ]</span>
+    <h2 class="slide-title" style="color: #ff79c6;">Hola, Ani.</h2>
+    <p>Todo comenzó con un hola.</p>
+    <p>Y un hermoso <span class="highlight">16 de Junio</span> que lo cambió todo.</p>
+</div>
+
+<div class="slide-deck">
+    <span class="room-tag">[ Sala 02 // El Destello ]</span>
+    <h2 class="slide-title">Tú y yo.</h2>
+    <p>Una coincidencia perfecta en medio del caos.</p>
+    <p>Risas compartidas, mensajes a medianoche y un cariño que crecía sin que nos diéramos cuenta.</p>
+</div>
+
+<div class="slide-deck">
+    <span class="room-tag">[ Sala 03 // Vínculo Único ]</span>
+    <h2 class="slide-title">Mi Eevee Favorita.</h2>
+    <p>En los juegos, Eevee resguarda un potencial oculto infinito.</p>
+    <p>Para mí, tú representas esa misma magia. Tienes la asombrosa capacidad de transformar un día completamente gris en uno lleno de luz y felicidad.</p>
+</div>
+
+<div class="slide-deck">
+    <span class="room-tag">[ Sala 04 // Vista Panorámica ]</span>
+    <h2 class="slide-title">Un Instante de Ensueño</h2>
+    <p>Si pudiera pintar nuestra complicidad en una sola imagen, se vería exactamente así: tú y yo, deteniendo el tiempo bajo un cielo hecho a nuestra medida.</p>
+    
+    <div class="scenery-box">
+        <div class="moon"></div>
+        <div class="star" style="top: 20%; left: 15%;"></div>
+        <div class="star" style="top: 40%; left: 25%;"></div>
+        <div class="star" style="top: 15%; left: 80%;"></div>
+        <div class="star" style="top: 30%; left: 70%;"></div>
+        <div class="star" style="top: 50%; left: 85%;"></div>
+        <div class="couple-silhouette"></div>
+        <div class="hill"></div>
+    </div>
+</div>
+
+<div class="slide-deck">
+    <span class="room-tag">[ Sala 05 // Espacio Seguro ]</span>
+    <h2 class="slide-title">Nuestras Tardes Juntos</h2>
+    <p>Nuestras mejores aventuras no requieren de grandes planes ni viajes extravagantes.</p>
+    <p>Nos basta una tarde cualquiera conversando de nuestros días, compartiendo música o simplemente estando en silencio mientras nos apoyamos mutuamente en nuestras metas de estudio.</p>
+</div>
+
+<div class="slide-deck">
+    <span class="room-tag">[ Sala 06 // Núcleo Central ]</span>
+    <h2 class="slide-title">Lo que Eres para Mí</h2>
+    <p>A lo largo de este año, te has convertido de forma natural en mi refugio y en mi mayor motivación.</p>
+    <p>Eres el lugar seguro al que siempre quiero regresar después de un día estresante, y la persona con la que quiero celebrar cada logro por más pequeño que parezca.</p>
+</div>
+
+<div class="slide-deck">
+    <span class="room-tag">[ Sala 07 // Core Metrics ]</span>
+    <h2 class="slide-title">Métricas de 365 Días</h2>
+    <p>Si la terminal central hiciera un escaneo completo de los datos acumulados, la realidad se resumiría así:</p>
+    <p>&bull; <span class="highlight">365 días</span> llenos de aprendizaje, risas honestas y madurez.<br>
+       &bull; <span class="highlight">100% de confianza</span> mutua para superar cualquier desafío.<br>
+       &bull; <span class="highlight">Infinitos latidos</span> dedicados a cuidar y valorar lo nuestro.</p>
+</div>
+
+<div class="slide-deck">
+    <span class="room-tag">[ Sala 08 // Compromisos ]</span>
+    <h2 class="slide-title">Mis Promesas del Sistema</h2>
+    <p>Para todos los días venideros en nuestro contador, mantengo el compromiso de:</p>
+    <p>&bull; Escucharte pacientemente y abrazarte con fuerza cuando el mundo exterior se vuelva complicado.<br>
+       &bull; Respetar tus espacios, apoyar tus metas y crecer juntos paso a paso como el gran equipo que somos.<br>
+       &bull; Ser siempre la razón detrás de tus sonrisas más sinceras y transparentes.</p>
+</div>
+
+<div class="slide-deck">
+    <span class="room-tag">[ Sala 09 // Evolución ]</span>
+    <h2 class="slide-title">Nivel 1 Completado</h2>
+    <p>Este primer año ha sido una base sólida y hermosa. Hemos aprendido a entendernos, a limar asperezas con madurez y a construir algo duradero.</p>
+    <p>Mirar atrás me hace sentir sumamente orgulloso del noviazgo que tenemos y de la complicidad única que nadie más puede replicar.</p>
+</div>
+
+<div class="slide-deck">
+    <span class="room-tag">[ Sala 10 // Siguiente Bloque ]</span>
+    <h2 class="slide-title" style="color: #ff79c6;">¿Lista para el Nivel 2?</h2>
+    <p>El tutorial de nuestra historia ha terminado con éxito. Estoy completamente listo para iniciar el siguiente capítulo a tu lado, superando cada reto y disfrutando cada victoria.</p>
+    <p style="font-family: 'Playfair Display', serif; font-size: 1.6rem; text-align: center; margin-top: 25px;" class="highlight">
+        ¡FELIZ PRIMER ANIVERSARIO, MI AMOR!
+    </p>
+    <p style="text-align: center; font-size: 2.2rem; margin-top: 10px; color: #ff5555;">
+        <i class="fa-solid fa-heart-pulse"></i>
+    </p>
+</div>
+
+<div class="slide-number" id="slide-num">Sala 1 de 10</div>
+<div class="controls">
+    <button class="btn-nav" id="btn-prev" onclick="changeSlide(-1)" disabled><i class="fa-solid fa-arrow-left"></i> Ant.</button>
+    <button class="btn-nav" id="btn-next" onclick="changeSlide(1)">Sig. <i class="fa-solid fa-arrow-right"></i></button>
+</div>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-deck');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const slideNum = document.getElementById('slide-num');
+
+    const bgMusic = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-btn');
+    const musicText = document.getElementById('music-text');
+
+    function changeSlide(direction) {
+        slides[currentSlide].classList.remove('active');
+        currentSlide += direction;
+        slides[currentSlide].classList.add('active');
+
+        btnPrev.disabled = (currentSlide === 0);
+        btnNext.disabled = (currentSlide === slides.length - 1);
+        
+        slideNum.innerText = `Sala ${currentSlide + 1} de ${slides.length}`;
+    }
+
+    function toggleMusic() {
+        if (bgMusic.paused) {
+            bgMusic.play();
+            musicText.innerText = "Pausar";
+            musicBtn.style.background = "#ff79c6";
+        } else {
+            bgMusic.pause();
+            musicText.innerText = "Play Música";
+            musicBtn.style.background = "rgba(20, 21, 30, 0.8)";
+        }
+    }
+
+    function createHeart() {
+        const heart = document.createElement('i');
+        heart.classList.add('fa-solid', 'fa-heart', 'heart');
+        heart.style.left = Math.random() * 100 + 'vw';
+        const size = Math.random() * 15 + 10;
+        heart.style.fontSize = size + 'px';
+        const duration = Math.random() * 4 + 4;
+        heart.style.animationDuration = duration + 's';
+        const colors = ['rgba(255, 121, 198, 0.25)', 'rgba(189, 147, 249, 0.25)', 'rgba(139, 233, 253, 0.2)'];
+        heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+        document.body.appendChild(heart);
+        setTimeout(() => { heart.remove(); }, duration * 1000);
+    }
+    setInterval(createHeart, 300);
+</script>
+
+</body>
+</html>

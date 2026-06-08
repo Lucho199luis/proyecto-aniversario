@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.I.C.R. - Terminal Central</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #0d0e15;
+            color: #f8f8f2;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 30px;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .window-container {
+            width: 100%;
+            max-width: 900px;
+            height: 85vh;
+            background: rgba(20, 21, 30, 0.85);
+            border: 1px solid rgba(255, 121, 198, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 30px rgba(255, 121, 198, 0.05);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .window-header {
+            background: #14151f;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 121, 198, 0.1);
+        }
+        .buttons {
+            display: flex;
+            gap: 8px;
+            margin-right: 20px;
+        }
+        .btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .btn-r { background: #ff5555; }
+        .btn-y { background: #f1fa8c; }
+        .btn-g { background: #50fa7b; }
+        .window-title {
+            color: #6272a4;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        #terminal {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 25px;
+        }
+        .line {
+            margin-bottom: 12px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+        .system { color: #bd93f9; }
+        .success { color: #50fa7b; }
+        .error { color: #ff5555; }
+        .accent { color: #ff79c6; }
+        .info { color: #8be9fd; }
+        
+        .input-line {
+            display: flex;
+            align-items: center;
+            background: #10111a;
+            padding: 15px 25px;
+            border-top: 1px solid rgba(255, 121, 198, 0.1);
+        }
+        .prompt {
+            color: #50fa7b;
+            font-weight: bold;
+            margin-right: 12px;
+            white-space: nowrap;
+        }
+        input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            width: 100%;
+            outline: none;
+        }
+
+        /* DISEÑOS DE COMANDOS VISUALES */
+        .status-box {
+            background: linear-gradient(135deg, #1e1f29, #282a36);
+            border: 2px solid #ff79c6;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 15px 0;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .status-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #bd93f9;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .status-card i { font-size: 1.6rem; color: #ff79c6; animation: pulse 1.5s infinite; }
+        .status-card div h5 { color: #8be9fd; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 2px; }
+        .status-card div p { color: #fff; font-size: 1rem; font-weight: bold; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .timeline-box {
+            background: #1e1f29;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 15px 0;
+            border-left: 4px solid #50fa7b;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .timeline-item {
+            position: relative;
+            padding-left: 25px;
+            margin-bottom: 20px;
+        }
+        .timeline-item::before {
+            content: '❤';
+            position: absolute;
+            left: 0;
+            top: 2px;
+            color: #ff5555;
+        }
+        .timeline-title { color: #ff79c6; font-weight: bold; font-size: 1.1rem; }
+        .timeline-text { color: #f8f8f2; margin-top: 5px; font-size: 1rem; line-height: 1.5; }
+
+        .secret-paper {
+            background: #fffaf1; 
+            color: #2d3436;
+            border-radius: 15px;
+            padding: 35px;
+            margin: 15px 0;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5);
+            font-family: 'Georgia', serif;
+            font-size: 1.15rem;
+            line-height: 1.8;
+            position: relative;
+            border-right: 6px solid #ff79c6;
+        }
+        .secret-paper::before {
+            content: '♥';
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            color: #ff5555;
+            font-size: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="window-container">
+    <div class="window-header">
+        <div class="buttons">
+            <div class="btn btn-r"></div>
+            <div class="btn btn-y"></div>
+            <div class="btn btn-g"></div>
+        </div>
+        <div class="window-title">core_kernel_v1.0.sh — Central Node</div>
+    </div>
+
+    <div id="terminal">
+        <div class="line system">[+] Conexión establecida con éxito con el núcleo de la relación.</div>
+        <div class="line success">[+] Inicializando entorno seguro para Ani... [OK]</div>
+        <div class="line">----------------------------------------------------------------------</div>
+        <div class="line info">¡Hola, Ani! BIENVENIDA A TU TERMINAL CENTRAL DE ANIVERSARIO (1 AÑO).</div>
+        <div class="line">Este sistema contiene registros encriptados de nuestros mejores momentos.</div>
+        <div class="line">Escribe <span class="accent">help</span> y presiona Enter para ver los comandos disponibles.</div>
+        <div class="line">----------------------------------------------------------------------</div>
+    </div>
+
+    <div class="input-line">
+        <span class="prompt">ani@luis-proyecto:~$</span>
+        <input type="text" id="cmd-input" autofocus autocomplete="off" placeholder="Escribe un comando aquí...">
+    </div>
+</div>
+
+<script>
+    const terminal = document.getElementById("terminal");
+    const cmdInput = document.getElementById("cmd-input");
+
+    const comandos = {
+        "help": `Comandos disponibles:
+  <span class="accent">status</span>     - Despliega el estado actual de la relación.
+  <span class="accent">logs</span>       - Muestra las fechas y registros más importantes de este año.
+  <span class="accent">secret</span>     - Carga el archivo confidencial de nuestra historia.
+  <span class="accent">museo</span>      - Abre la galería interactiva de diapositivas.
+  <span class="accent">clear</span>      - Limpia la pantalla de la terminal.`,
+        
+        "status": `
+        <div class="status-box">
+            <div class="status-card">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <div>
+                    <h5>Estado Emocional</h5>
+                    <p>Inquebrantable / 100%</p>
+                </div>
+            </div>
+            <div class="status-card">
+                <i class="fa-solid fa-infinity"></i>
+                <div>
+                    <h5>Línea de Tiempo</h5>
+                    <p>365 Días y Contando</p>
+                </div>
+            </div>
+            <div class="status-card">
+                <i class="fa-solid fa-face-laugh-beam"></i>
+                <div>
+                    <h5>Complicidad Activa</h5>
+                    <p>Nivel Máximo Absoluto</p>
+                </div>
+            </div>
+            <div class="status-card">
+                <i class="fa-solid fa-lock"></i>
+                <div>
+                    <h5>Acceso al Corazón</h5>
+                    <p>Exclusivo para Ani</p>
+                </div>
+            </div>
+        </div>
+        
+        <div style="width: 100%; height: 140px; background: #282a36; border-radius: 8px; margin: 10px 0; display: flex; justify-content: center; align-items: center; border: 1px dashed #ff79c6; position: relative; overflow: hidden;">
+            <div style="position: absolute; width: 80px; height: 80px; background: rgba(255, 121, 198, 0.1); border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 20px rgba(255, 121, 198, 0.2);">
+                <i class="fa-solid fa-laptop-code" style="color: #bd93f9; font-size: 1.8rem;"></i>
+            </div>
+            <div style="position: absolute; left: 25%; top: 30%; font-size: 1.5rem; color: #ff5555; animation: pulse 1s infinite;"><i class="fa-solid fa-heart"></i></div>
+            <div style="position: absolute; right: 25%; bottom: 30%; font-size: 1.5rem; color: #ff5555; animation: pulse 1.4s infinite;"><i class="fa-solid fa-heart"></i></div>
+            <svg style="position: absolute; width: 100%; height: 100%;">
+                <line x1="25%" y1="40%" x2="50%" y2="50%" stroke="rgba(255,121,198,0.4)" stroke-dasharray="5,5" stroke-width="2"/>
+                <line x1="75%" y1="60%" x2="50%" y2="50%" stroke="rgba(255,121,198,0.4)" stroke-dasharray="5,5" stroke-width="2"/>
+            </svg>
+            <span style="position: absolute; bottom: 8px; font-size: 0.75rem; color: #6272a4; font-family: monospace;">[ SISTEMA CONECTADO SINCE: 16-06-2025 ]</span>
+        </div>
+
+        <span class="success">[!] VERDICTO DEL SISTEMA:</span> No se encontraron fallas ni dudas. Cada sector de mi memoria está lleno de recuerdos felices contigo. Eres mi complemento perfecto, Ani.`,
+        
+        "logs": `
+        <div class="timeline-box">
+            <div class="timeline-item">
+                <div class="timeline-title">El Inicio de Todo (16 de Junio)</div>
+                <div class="timeline-text">Nuestra fecha especial. El día exacto en que decidimos entrelazar nuestros caminos y comenzar oficialmente este hermoso noviazgo que hoy cumple su primer año.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-title">Nuestra Primera Cita Oficial</div>
+                <div class="timeline-text">Ese instante mágico donde las palabras dejaron de ser texto en una pantalla para convertirse en risas nerviosas, miradas reales y la certeza de que quería estar a tu lado.</div>
+            </div>
+            
+            <div style="width: 100%; height: 110px; background: #1a1b24; border-radius: 8px; margin: 15px 0; display: flex; justify-content: center; align-items: center; gap: 20px; border-left: 4px solid #8be9fd; padding: 10px;">
+                <div style="position: relative; font-size: 2.2rem; color: #ffb86c; flex-shrink: 0;">
+                    <i class="fa-solid fa-mug-hot"></i>
+                    <i class="fa-solid fa-heart" style="position: absolute; top: -12px; left: 10px; font-size: 0.9rem; color: #ff5555; animation: pulse 1.2s infinite;"></i>
+                </div>
+                <div style="color: #6272a4; font-size: 0.9rem; font-style: italic; max-width: 75%; line-height: 1.3;">
+                    "Por todos los momentos compartidos, las charlas interminables y cada café que ha sido testigo de nuestro amor..."
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <div class="timeline-title">El Registro de Nuestra Primera Foto</div>
+                <div class="timeline-text">El momento en que guardamos nuestro primer recuerdo visual juntos. Capturamos dos sonrisas que reflejaban perfectamente la felicidad pura de habernos encontrado.</div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-title">El Día a Día de este Año</div>
+                <div class="timeline-text">Las llamadas interminables, los chistes internos que solo nosotros entendemos, el peluche de Eevee y el apoyo incondicional que nos brindamos mientras estudiamos y luchamos por nuestro futuro.</div>
+            </div>
+        </div>`,
+
+        "secret": `
+        <div class="secret-paper">
+            <p style="font-weight: bold; color: #ff79c6; margin-bottom: 8px;">Para mi persona favorita en el mundo:</p>
+            <p style="margin-bottom: 12px;">Ani, escribir esto es recordar un año entero de felicidad pura. Llegaste a cambiar mi mundo por completo, trayendo calma cuando todo a mi alrededor se volvía estresante y llenando mis días de una alegría inmensa.</p>
+            
+            <div style="width: 100%; height: 110px; background: rgba(255,121,198,0.05); border-radius: 10px; margin: 12px 0; display: flex; justify-content: center; align-items: center; position: relative; border: 1px solid rgba(255,121,198,0.2);">
+                <div style="font-size: 2.8rem; color: #ff79c6; transform: rotate(-5deg); animation: pulse 2s infinite;">
+                    <i class="fa-solid fa-envelope-open-text"></i>
+                </div>
+                <i class="fa-solid fa-sparkles" style="position: absolute; top: 15px; left: 35%; color: #f1fa8c; font-size: 0.8rem;"></i>
+                <i class="fa-solid fa-star" style="position: absolute; bottom: 15px; right: 35%; color: #f1fa8c; font-size: 0.6rem;"></i>
+            </div>
+
+            <p style="margin-top: 12px; margin-bottom: 0;">Adoro la forma en que nos entendemos, cómo maduramos juntos frente a cualquier reto y la confianza infinita que construimos día tras día. Gracias por ser mi novia, mi confidente y el amor de mi vida en este primer año. Mi corazón te pertenece por completo. Te amo infinitamente.</p>
+            <p style="text-align: right; margin-top: 15px; font-weight: bold; font-family: sans-serif; font-size: 0.95rem; color: #bd93f9;">— Luis, de manera incondicional ❤</p>
+        </div>`
+    };
+
+    cmdInput.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+            const inputVal = cmdInput.value.trim().toLowerCase();
+            cmdInput.value = ""; 
+            
+            printLine(`<span class="prompt">ani@luis-proyecto:~$</span> ${inputVal}`);
+
+            if (inputVal === "") return;
+
+            if (inputVal === "clear") {
+                terminal.innerHTML = "";
+                return;
+            }
+
+            if (comandos[inputVal] || inputVal === "museo") {
+                const loadId = "load-" + Date.now();
+                printLine(`<span class="info">[i] Procesando comandos... Generando interfaz visual...</span>`, "", loadId);
+                
+                cmdInput.disabled = true;
+
+                setTimeout(() => {
+                    const oldLoad = document.getElementById(loadId);
+                    if (oldLoad) oldLoad.remove();
+                    
+                    cmdInput.disabled = false;
+                    cmdInput.focus();
+
+                    if (inputVal === "museo") {
+                        printLine(`[+] Cargando los módulos del Museo Virtual...`, "success");
+                        printLine(`[+] Redirigiendo a la fase visual... Por favor espera.`, "info");
+                        setTimeout(() => {
+                            window.location.href = "museo.html"; 
+                        }, 1000);
+                    } else {
+                        printLine(comandos[inputVal]);
+                    }
+                }, 1500); 
+
+            } else {
+                printLine(`[-] Comando no reconocido: "${inputVal}". Escribe 'help' para ver las opciones válidas.`, "error");
+            }
+        }
+    });
+
+    function printLine(text, type = "", id = "") {
+        const div = document.createElement("div");
+        div.className = "line " + type;
+        if(id) div.id = id;
+        div.innerHTML = text;
+        
+        if (text.includes("status-box") || text.includes("timeline-box") || text.includes("secret-paper")) {
+            div.style.whiteSpace = "normal";
+        }
+        
+        terminal.appendChild(div);
+        terminal.scrollTop = terminal.scrollHeight; 
+    }
+</script>
+
+</body>
+</html>
